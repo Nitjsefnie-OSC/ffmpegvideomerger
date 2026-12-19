@@ -21,7 +21,7 @@ from datetime import timedelta
 from pathlib import Path
 
 VIDEO_DATE_PART = r'(\d{4}\.\d{2}\.\d{2} - \d{2}\.\d{2}\.\d{2})'
-FILTER_FOR_VIDEOS = r'^.*' + VIDEO_DATE_PART + '.*\\.DVR\\.mp4$'
+FILTER_FOR_VIDEOS = r'^.*' + VIDEO_DATE_PART + '.*\\.mp4$'
 
 def get_files_in_directory(directory):
     files = next(os.walk(directory), (None, None, []))[2]

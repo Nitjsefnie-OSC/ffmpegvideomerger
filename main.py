@@ -6,7 +6,7 @@ from tqdm import tqdm
 # STARTDATE = ""
 ENDDATE = ""
 
-STARTDATE = "2026/7/4"
+STARTDATE = "2026/9/9"
 # ENDDATE = "2026/7/31"
 
 # VIDEOSFROM = "D:\\Videos\\NVIDIATEST\\"
@@ -76,13 +76,17 @@ def genffprobe(videossplitbydate):
             # if fff.returncode != 0:
             #     raise subprocess.CalledProcessError(fff.returncode, ffprobe_string, fff.stdout, fff.stderr)
 
+def strip_folder_name_from_merged_clips(videolist: list[str], working_directory: str):
+    os.chdir(working_directory)
+    for i in videolist:
+        newname = re.search(r"^.*(\d{4}_\d{2}_\d{2}\.mp4)$", os.path.basename(i)).group(1)
+        os.rename(os.path.basename(i), newname)
+
 def main():
     print(1)
-    amix()
 
-
-
-
+    # strip_folder_name_from_merged_clips(get_videos_in_directory(VIDEOSTO, filter_string=r"^.*(\d{4}_\d{2}_\d{2}\.mp4)$"), working_directory=VIDEOSTO)
+    print(2)
 
     # abc = tqdm(range(100), file=sys.stdout, position=0, leave=True)
     #
@@ -94,36 +98,37 @@ def main():
     # amerge()
 
     # MAIN PREPARATION PART
-    tmptmp = []
-    tmptmpdates = []
+    multiple_audio_track_clips = []
+    multiple_audio_track_clips_dates = []
     with open("tmp_clip_has_multiple_audio_tracks.txt", "r") as f:
         lines = f.read().split("\n")
         for i in lines:
+            # if clip has multiple audio tracks
             if "True" in i:
                 i = re.sub("^\"(.*)\" .*$", "\\1", i)
-                tmptmp.append(i)
-                tmptmpdates.append(get_date(i))
+                multiple_audio_track_clips.append(i)
+                multiple_audio_track_clips_dates.append(get_date(i))
                 # shutil.copy(i, VIDEOSTO+"backup")
 
-    # merge_clips(tmptmp[0:50], "D:\\Desktop\\mp4file.mp4", video_encoding="av1_nvenc", audio_encoding="aac")
-    asddsa = list(set(tmptmpdates))
-    asddsa.sort()
-    dsa = []
-    for i in asddsa:
-        dsa.append(i.strftime("%Y.%m.%d"))
+    # merge_clips(multiple_audio_track_clips[0:50], "D:\\Desktop\\mp4file.mp4", video_encoding="av1_nvenc", audio_encoding="aac")
+    unique_multiple_audio_track_clips_dates = list(set(multiple_audio_track_clips_dates))
+    unique_multiple_audio_track_clips_dates.sort()
+    unique_multiple_audio_track_clips_dates_str = []
+    for i in unique_multiple_audio_track_clips_dates:
+        unique_multiple_audio_track_clips_dates_str.append(i.strftime("%Y.%m.%d"))
 
     print(2)
 
     videolist = get_all_videos_in_subfolders(VIDEOSFROM)
     unique_dates = get_unique_dates(videolist)
     videossplitbydate = []
-    # for i in unique_dates:
-    #     i_datetime = dt.datetime.strptime(i, "%Y.%m.%d")
-    #     if STARTDATE < i_datetime < ENDDATE:
-    #         videossplitbydate.append(get_videos_by_date(videolist, i))
+    for i in unique_dates:
+        i_datetime = dt.datetime.strptime(i, "%Y.%m.%d")
+        if STARTDATE < i_datetime < ENDDATE:
+            videossplitbydate.append(get_videos_by_date(videolist, i))
 
-    for i in dsa:
-        videossplitbydate.append(get_videos_by_date(videolist, i))
+    # for i in unique_multiple_audio_track_clips_dates_str:
+    #     videossplitbydate.append(get_videos_by_date(videolist, i))
 
     print(3)
 
@@ -151,7 +156,6 @@ def main():
             outputfilepath = VIDEOSTO+videoname
             merge_clips(i, outputfilepath, merge_2_audio_tracks=False, audio_encoding="aac", video_encoding="av1_nvenc")
             tqdm.write(videoname)
-            pass
     print()
 
 if __name__ == "__main__":

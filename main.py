@@ -3,23 +3,25 @@ import sys
 from merger import *
 from tqdm import tqdm
 
+# USER-DEFINED CONSTANTS:
+
 # STARTDATE = ""
 ENDDATE = ""
-
 STARTDATE = "2026/9/9"
 # ENDDATE = "2026/7/31"
-
 # VIDEOSFROM = "D:\\Videos\\NVIDIATEST\\"
 VIDEOSFROM = "D:\\Videos\\NVIDIA\\"
 # VIDEOSTO = "D:\\Videos\\NVIDIAOUTPUT\\"
 VIDEOSTO = "E:\\Videos\\NVIDIA\\"
+
+
+# INTERNAL CONSTANTS:
+
 DEFAULT_START_DATE = dt.datetime(1, 1, 1)
 DEFAULT_END_DATE = dt.datetime(9999, 12, 31)
-
 GLOBAL_COUNT = 0
 FFMPEG_INPUT_FILE = "ffmpeg_input_list.txt"
 METADATA_FILE = "metadata.txt"
-
 SCRIPT_WORKING_DIRECTORY = os.getcwd()
 
 if not STARTDATE or STARTDATE == "":
@@ -34,7 +36,6 @@ else:
 
 def amerge():
     videolist = get_all_videos_in_subfolders(VIDEOSTO+"backup")
-
     tmpoutput = []
     with tqdm(videolist, file=sys.stdout, position=0, leave=True) as mytqdm:
         for i in mytqdm:
@@ -45,12 +46,10 @@ def amerge():
             tqdm.write(outputfile)
             objrun = subprocess.run(ffmpegstring, stderr=subprocess.STDOUT, stdout=subprocess.PIPE, check=True)
             tmpoutput.append(objrun.stdout)
-
     return
 
 def amix():
     videolist = get_all_videos_in_subfolders(VIDEOSTO+"backup")
-
     tmpoutput = []
     with tqdm(videolist, file=sys.stdout, position=0, leave=True) as mytqdm:
         for i in mytqdm:
@@ -61,7 +60,6 @@ def amix():
             objrun = subprocess.run(ffmpegstring, stderr=subprocess.STDOUT, stdout=subprocess.PIPE, check=True)
             tqdm.write(outputfile)
             tmpoutput.append(objrun.stdout)
-
     return
 
 def genffprobe(videossplitbydate):
@@ -73,8 +71,6 @@ def genffprobe(videossplitbydate):
             fff = subprocess.run(ffprobe_string, stderr=subprocess.STDOUT, stdout=subprocess.PIPE)
             f.write(fff.stdout)
             f.write("\n".encode("utf-8"))
-            # if fff.returncode != 0:
-            #     raise subprocess.CalledProcessError(fff.returncode, ffprobe_string, fff.stdout, fff.stderr)
 
 def strip_folder_name_from_merged_clips(videolist: list[str], working_directory: str):
     os.chdir(working_directory)
@@ -83,21 +79,6 @@ def strip_folder_name_from_merged_clips(videolist: list[str], working_directory:
         os.rename(os.path.basename(i), newname)
 
 def main():
-    print(1)
-
-    # strip_folder_name_from_merged_clips(get_videos_in_directory(VIDEOSTO, filter_string=r"^.*(\d{4}_\d{2}_\d{2}\.mp4)$"), working_directory=VIDEOSTO)
-    print(2)
-
-    # abc = tqdm(range(100), file=sys.stdout, position=0, leave=True)
-    #
-    # for i in abc:
-    #     abc.set_description(str(i))
-    #     tqdm.write(str(i))
-    #     time.sleep(1)
-
-    # amerge()
-
-    # MAIN PREPARATION PART
     multiple_audio_track_clips = []
     multiple_audio_track_clips_dates = []
     with open("tmp_clip_has_multiple_audio_tracks.txt", "r") as f:
@@ -108,17 +89,11 @@ def main():
                 i = re.sub("^\"(.*)\" .*$", "\\1", i)
                 multiple_audio_track_clips.append(i)
                 multiple_audio_track_clips_dates.append(get_date(i))
-                # shutil.copy(i, VIDEOSTO+"backup")
-
-    # merge_clips(multiple_audio_track_clips[0:50], "D:\\Desktop\\mp4file.mp4", video_encoding="av1_nvenc", audio_encoding="aac")
     unique_multiple_audio_track_clips_dates = list(set(multiple_audio_track_clips_dates))
     unique_multiple_audio_track_clips_dates.sort()
     unique_multiple_audio_track_clips_dates_str = []
     for i in unique_multiple_audio_track_clips_dates:
         unique_multiple_audio_track_clips_dates_str.append(i.strftime("%Y.%m.%d"))
-
-    print(2)
-
     videolist = get_all_videos_in_subfolders(VIDEOSFROM)
     unique_dates = get_unique_dates(videolist)
     videossplitbydate = []
@@ -126,29 +101,9 @@ def main():
         i_datetime = dt.datetime.strptime(i, "%Y.%m.%d")
         if STARTDATE < i_datetime < ENDDATE:
             videossplitbydate.append(get_videos_by_date(videolist, i))
-
-    # for i in unique_multiple_audio_track_clips_dates_str:
-    #     videossplitbydate.append(get_videos_by_date(videolist, i))
-
-    print(3)
-
-    print(4)
-
     tmp = []
     for i in videossplitbydate:
         tmp.extend(i)
-
-    # objrun = subprocess.run(["ffprobe", videossplitbydate[0][0]], capture_output=True)
-    # print(objrun.stdout)
-
-    # with open("tmp_clip_has_multiple_audio_tracks.txt", "w") as f:
-    #     for count, i in enumerate(tqdm(tmp)):
-    #         f.write(f"\"{i}\" {has_multiple_audio_tracks(i)}\n")
-
-    # END OF MAIN PREPARATION PART
-
-    # videossplitbydate.pop(0)
-
     with tqdm(videossplitbydate, file=sys.stdout, position=0, leave=True) as mytqdm:
         for i in mytqdm:
             videoname = os.path.basename(i[0]).split(" - ")[0].replace(" ", "_").replace(".", "_").replace("'", "") + ".mp4"
@@ -156,7 +111,6 @@ def main():
             outputfilepath = VIDEOSTO+videoname
             merge_clips(i, outputfilepath, merge_2_audio_tracks=False, audio_encoding="aac", video_encoding="av1_nvenc")
             tqdm.write(videoname)
-    print()
 
 if __name__ == "__main__":
     main()

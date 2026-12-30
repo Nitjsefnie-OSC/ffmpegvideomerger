@@ -1,6 +1,8 @@
 # FFmpeg Video Merger
 [![PyPI](https://img.shields.io/badge/-PyPI-blue.svg?logo=pypi&labelColor=555555&style=for-the-badge)](https://pypi.org/project/mergeclips "PyPI")
 
+[//]: # ([![Python Version]&#40;https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fyt-dlp%2Fyt-dlp%2Frefs%2Fheads%2Fmaster%2Fpyproject.toml&style=for-the-badge&#41;]&#40;https://github.com/ringo-hoshii/ffmpegvideomerger/blob/master/pyproject.toml "Python Version"&#41;)
+
 **⚠️WARNING⚠️**
 
 **The project is in active development. It already has some basic functionality you would need to merge videos together but it requires ffmpeg to already be installed on your system and I have plans to change it in the future to lower the manual labor on the user.**

@@ -1,7 +1,8 @@
 [project]
 name = "mergeclips"
-version = "1.1.3"
+version = "1.1.4"
 description = "A tool that allows you to merge multiple videos effortlessly into a single file"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "opencv-python==5.1.0.95",

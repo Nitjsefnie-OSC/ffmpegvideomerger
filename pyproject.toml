@@ -1,6 +1,6 @@
 [project]
 name = "mergeclips"
-version = "1.1.0"
+version = "1.1.1"
 description = "A tool that allows you to merge multiple videos effortlessly into a single file"
 requires-python = ">=3.14"
 dependencies = [

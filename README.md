@@ -1,13 +1,30 @@
 # FFmpeg Video Merger
+[![PyPI](https://img.shields.io/badge/-PyPI-blue.svg?logo=pypi&labelColor=555555&style=for-the-badge)](https://pypi.org/project/mergeclips "PyPI")
 
 **⚠️WARNING⚠️**
 
 **The project is in active development. It already has some basic functionality you would need to merge videos together but it requires ffmpeg to already be installed on your system and I have plans to change it in the future to lower the manual labor on the user.**
 
-*Pull requests are welcome*
+Pull requests are welcome.
 
 > [!WARNING]
 > As of right now the program can only merge videos that have the same resolution and FPS
+
+---
+
+# Installation
+
+## Prerequirements
+
+- `ffmpeg` installed on your system
+
+## Linux
+
+`pipx install mergeclips`
+
+## Windows
+
+`pip install mergeclips`
 
 ---
 

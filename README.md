@@ -24,9 +24,19 @@
 > [!NOTE]
 > **Default values are bold**
 
+#### General parameters:
+- save metadata files: **false**
+- save subtitles files: **false**
+- save logs: **false**
+- include chapters: **true**
+- include subtitles: **true**
+
+#### Logging parameters
+- date format: **"[%Y/%m/%d %H:%M:%S]"**
+
 #### FFmpeg parameters:
 - encoding
-  - text value that depends on 
+  - text value that depends on FFmpeg's built-in parameters (see [details](#a-bit-of-an-issue))
 - audio bitrate
   - **smart (uses the bitrate of the first video)**
   - Nk notation (192k, 256k...)
@@ -37,8 +47,12 @@
 - quality (default: whatever FFmpeg chooses)
 - crf
 - preset
+
+## A bit of an issue
+FFmpeg has a huge number of parameters that would be hard to reimplement in my app so I will have to find a way to pass them through instead
+
 <details>
-  <summary>pass through this abomination of parameters from FFmpeg to my config and CLI parameters somehow (bonus point: document it...)</summary>
+  <summary>Example...</summary>
   
   ```
   Encoder h264_nvenc [NVIDIA NVENC H.264 encoder]:
@@ -143,8 +157,3 @@ h264_nvenc AVOptions:
   ```
 </details>
 
-#### True/false parameters:
-- save metadata files (default: false)
-- save subtitles files (default: false)
-- include chapters (default: true)
-- include subtitles (default: true)

@@ -10,6 +10,7 @@
 # TODO: headless (basically same as last entry)?
 
 import os
+import sys
 import re
 import srt
 import subprocess
@@ -137,6 +138,41 @@ TITLE={os.path.basename(i)}\n\n"""
             f.write(metadata_block)
             currentlength += j
 
+# suggested by Gemini
+# https://share.google/aimode/9TkYorhGCEea9qkI8
+def run_and_log(command: list[str] | str, log_path: str, *, shell: bool = False) -> None:
+    output_lines: list[str] = []
+
+    with open(log_path, "a", encoding="utf-8", errors="replace") as f:
+        process = subprocess.Popen(
+            command,
+            shell=shell,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            bufsize=1,
+        )
+
+        ts = dt.datetime.now().strftime("\n[%Y/%m/%d %H:%M:%S]\n")
+        sys.stdout.write(ts)
+        sys.stdout.flush()
+        f.write(ts)
+        f.flush()
+
+        if process.stdout:
+            for line in process.stdout:
+                output_lines.append(line)
+                sys.stdout.write(line)
+                sys.stdout.flush()
+                f.write(line)
+                f.flush()
+
+        returncode = process.wait()
+
+    if returncode != 0:
+        raise subprocess.CalledProcessError(returncode, command, "".join(output_lines), None)
+
 def run_ffmpeg_merge(
         inputfile,
         outputfile,
@@ -146,26 +182,22 @@ def run_ffmpeg_merge(
         merge_2_audio_tracks=False,
         video_encoding="av1_nvenc",
         audio_encoding="copy",
-        audio_bitrate="192k"):
-    with open(logfile, "a") as f:
-        merge_2_audio_tracks_part = ""
-        if merge_2_audio_tracks:
-            audio_encoding = "aac"
-            merge_2_audio_tracks_part = "-ac 2 -filter_complex amerge=inputs=2"
-        # else:
-        #     audio_encoding = "copy"
-        if audio_encoding == "copy":
-            audio_bitrate_part = ""
-        else:
-            audio_bitrate_part = f"-b:a {audio_bitrate}"
+        audio_bitrate="192k"
+    ):
+    merge_2_audio_tracks_part = ""
+    if merge_2_audio_tracks:
+        audio_encoding = "aac"
+        merge_2_audio_tracks_part = "-ac 2 -filter_complex amerge=inputs=2"
+    # else:
+    #     audio_encoding = "copy"
+    if audio_encoding == "copy":
+        audio_bitrate_part = ""
+    else:
+        audio_bitrate_part = f"-b:a {audio_bitrate}"
 
-        ffmpeg_string = f"ffmpeg -y -i \"{subtitlesfile}\" -i \"{metadatafile}\" -f concat -safe 0 -hwaccel cuda -hwaccel_output_format cuda -i \"{inputfile}\" -c:a {audio_encoding} {audio_bitrate_part} {merge_2_audio_tracks_part} -c:v {video_encoding} -c:s mov_text -map_metadata 1 -map_chapters 1 \"{outputfile}\""
-        runobj = subprocess.run(ffmpeg_string, stderr=subprocess.STDOUT, stdout=subprocess.PIPE, text=True)
-        f.write(dt.datetime.now().strftime("[%Y/%m/%d %H:%M:%S]\n"))
-        f.write(runobj.stdout)
-        f.write("\n")
-        if runobj.returncode != 0:
-            raise subprocess.CalledProcessError(runobj.returncode, ffmpeg_string, runobj.stdout, runobj.stderr)
+    ffmpeg_string = f"ffmpeg -y -i \"{subtitlesfile}\" -i \"{metadatafile}\" -f concat -safe 0 -hwaccel cuda -hwaccel_output_format cuda -i \"{inputfile}\" -c:a {audio_encoding} {audio_bitrate_part} {merge_2_audio_tracks_part} -c:v {video_encoding} -c:s mov_text -map_metadata 1 -map_chapters 1 \"{outputfile}\""
+
+    run_and_log(ffmpeg_string, logfile)
 
 def merge_clips(videolist: list[os.PathLike[str]], outputfile, merge_2_audio_tracks=False, video_encoding="av1_nvenc", audio_encoding="copy", audio_bitrate="192k"):
     # PREPARATION PART

@@ -10,6 +10,7 @@ dependencies = [
     "pywebview>=6.2.1",
     "srt>=3.5.3",
     "tqdm==4.70.2",
+    "typing-extensions>=4.16.0",
 ]
 
 [build-system]

@@ -39,5 +39,5 @@ jobs:
           generate_release_notes: true # Auto-generates notes from your commits/PRs
           files: dist/*                # Attaches the .whl and .tar.gz files to the release
 
-    #  - name: Publish to PyPI
-    #    uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,0 +1,47 @@
+name: osc-adv-8
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        required: true
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.14"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_ref }}
+      - run: |
+          echo "tested_target_ref=${{ inputs.target_ref }}"
+          echo "checked-out SHA: $(git rev-parse HEAD)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv lock --check
+      - run: |
+          python -m pip install . imageio-ffmpeg
+          python -m pip list
+          if python -m pip show opencv-python; then exit 1; fi
+      - run: mergeclips --help
+      - run: |
+          FF=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+          "$FF" -loglevel error -y -f lavfi -i testsrc=duration=3:size=320x240:rate=30 -f lavfi -i sine=duration=3 -c:v libx264 -c:a aac "$RUNNER_TEMP/clip.mp4"
+          cd "$RUNNER_TEMP"
+          python - <<'P'
+          import merger, main
+          t = merger.get_length("clip.mp4")
+          print(t)
+          assert 2.9 < t.total_seconds() < 3.1
+          assert merger.has_multiple_audio_tracks("clip.mp4") is False
+          P
